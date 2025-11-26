@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>ZARBITI – Plateforme Commandes, Production & Livraison</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { margin: 0; padding: 0; background: #020617; color: #e5e7eb; }
+    header { padding: 12px 20px; background: #020617; border-bottom: 1px solid #111827; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20; }
+    header h1 { margin: 0; font-size: 18px; letter-spacing: 0.04em; }
+    header span { font-size: 11px; color: #9ca3af; }
+    .badge { background: #22c55e22; border: 1px solid #22c55e55; color: #bbf7d0; padding: 2px 8px; border-radius: 999px; font-size: 10px; }
+    .top-right { display: flex; gap: 10px; align-items: center; }
+    main { padding: 16px 20px 32px; max-width: 1320px; margin: 0 auto; }
+
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid #111827; margin-bottom: 14px; }
+    .tab-btn {
+      border: none; background: transparent; color: #9ca3af;
+      padding: 8px 14px; font-size: 13px; cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active { color: #e5e7eb; border-color: #22c55e; background: #020617; }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr); gap: 16px; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+    .card { background: #020617; border-radius: 16px; padding: 14px 16px; border: 1px solid #1f2937; box-shadow: 0 18px 40px rgba(0,0,0,0.65); }
+    .card h3 { margin-top: 0; font-size: 15px; margin-bottom: 6px; }
+    .card small { color: #6b7280; }
+
+    form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; margin-top: 8px; }
+    @media (max-width: 700px) { form { grid-template-columns: 1fr; } }
+
+    label { font-size: 12px; color: #9ca3af; display: block; margin-bottom: 2px; }
+    input, select, textarea {
+      width: 100%; padding: 6px 8px; border-radius: 8px;
+      border: 1px solid #374151; background: #020617; color: #e5e7eb; font-size: 13px;
+    }
+    input:focus, select:focus, textarea:focus { outline: 1px solid #22c55e55; border-color: #22c55e; }
+    textarea { min-height: 60px; resize: vertical; }
+
+    .full { grid-column: 1 / -1; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #022c22; border: none; padding: 7px 14px;
+      border-radius: 999px; font-size: 13px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 10px 25px rgba(34,197,94,0.35);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-secondary {
+      background: #020617; border-radius: 999px; border: 1px solid #4b5563;
+      padding: 5px 10px; font-size: 12px; color: #e5e7eb; cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: #e5e7eb; }
+    .btn-danger {
+      background: #7f1d1d; border-radius: 999px; border: 1px solid #b91c1c;
+      padding: 5px 10px; font-size: 12px; color: #fee2e2; cursor: pointer;
+    }
+    .btn-danger:hover { filter: brightness(1.1); }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; justify-content: space-between; }
+    .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-btn {
+      border-radius: 999px; border: 1px solid #374151; background: #020617;
+      font-size: 11px; padding: 4px 10px; cursor: pointer; color: #9ca3af;
+    }
+    .filter-btn.active { border-color: #22c55e; background: #022c22; color: #bbf7d0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px; }
+    th, td { border-bottom: 1px solid #111827; padding: 5px 6px; text-align: left; }
+    th { font-size: 11px; color: #9ca3af; position: sticky; top: 0; background: #020617; z-index: 5; }
+    tbody tr:nth-child(even) { background: #020617; }
+    tbody tr:hover { background: #020617aa; }
+    .mini { font-size: 11px; color: #9ca3af; }
+    .right { text-align: right; }
+    .nowrap { white-space: nowrap; }
+
+    .models-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .model-card {
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      padding: 6px;
+      background: #020617;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .model-card img {
+      width: 100%;
+      border-radius: 8px;
+      max-height: 110px;
+      object-fit: cover;
+      background: #020617;
+    }
+    .model-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: #e5e7eb;
+    }
+    .model-meta { font-size: 10px; color: #9ca3af; }
+    .model-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .chip {
+      font-size: 10px;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      padding: 2px 6px;
+      color: #9ca3af;
+    }
+    .btn-ghost {
+      background: transparent;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      padding: 3px 8px;
+      font-size: 11px;
+      color: #e5e7eb;
+      cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: #e5e7eb; }
+
+    .badge-role {
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      padding: 2px 6px;
+      font-size: 10px;
+      color: #e5e7eb;
+    }
+
+    .file-hint {
+      font-size: 10px;
+      color: #9ca3af;
+      max-width: 260px;
+      line-height: 1.3;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>ZARBITI PLATFORM</h1>
+    <span>Plateforme complète – données sauvegardées dans un fichier .json sur ton PC</span>
+  </div>
+  <div class="top-right">
+    <div style="display:flex; flex-direction:column; gap:4px;">
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <button class="btn-secondary" id="loadDbBtn">📂 Charger base (fichier)</button>
+        <button class="btn-secondary" id="saveDbBtn">💾 Sauvegarder base (fichier)</button>
+      </div>
+      <span class="file-hint">
+        Utilise toujours le <strong>même fichier</strong> (ex: <code>zarbiti_data.json</code>) pour garder tout l’historique.
+        Peu importe le navigateur ou le PC : si tu ouvres ce fichier, tu retrouves toutes tes données.
+      </span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:2px; margin-left:10px;">
+      <span style="font-size:10px; color:#9ca3af;">Utilisateur actuel</span>
+      <select id="currentUserSelect" style="font-size:12px; padding:4px 8px; border-radius:999px; border:1px solid #374151; background:#020617; color:#e5e7eb;">
+      </select>
+    </div>
+    <span class="badge">v1.1 file-db</span>
+  </div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="ordersTab">Commandes</button>
+    <button class="tab-btn" data-tab="productionTab">Production</button>
+    <button class="tab-btn" data-tab="deliveryTab">Livraison & Paiements</button>
+    <button class="tab-btn" data-tab="designsTab">Designs / Modèles</button>
+    <button class="tab-btn" data-tab="usersTab">Utilisateurs</button>
+  </div>
+
+  <!-- COMMANDES TAB -->
+  <section id="ordersTab" class="tab-panel active">
+    <div class="layout">
+      <section class="card">
+        <h3>Nouvelle commande</h3>
+        <small>Enregistre ici chaque commande issue de ZARBITI / BMT / TBP.</small>
+        <form id="orderForm">
+          <div>
+            <label>Page</label>
+            <select id="page" required>
+              <option value="">– choisir –</option>
+              <option value="BMT">BMT</option>
+              <option value="TBP">TBP</option>
+              <option value="ZARBITI">ZARBITI</option>
+            </select>
+          </div>
+          <div>
+            <label>Date commande</label>
+            <input type="date" id="dateCommande" required />
+          </div>
+
+          <div>
+            <label>Type tapis</label>
+            <select id="typeTapis" required>
+              <option value="">– choisir –</option>
+              <option value="Dote Zarbiti">Dote Zarbiti</option>
+              <option value="Dote kitchen">Dote kitchen</option>
+              <option value="Moquette">Moquette</option>
+              <option value="Forrure">Forrure</option>
+            </select>
+          </div>
+          <div>
+            <label>Modèle (nom)</label>
+            <input type="text" id="modele" placeholder="nom / code modèle" />
+          </div>
+
+          <div>
+            <label>Dimension (ex: 160x230)</label>
+            <input type="text" id="dimension" placeholder="Lxl en cm, ex 160x230" />
+          </div>
+          <div>
+            <label>Quantité</label>
+            <input type="number" id="quantite" min="1" value="1" />
+          </div>
+
+          <div>
+            <label>Prix unité (DT)</label>
+            <input type="number" id="prixUnite" min="0" step="0.1" />
+          </div>
+          <div>
+            <label>Livraison (DT)</label>
+            <input type="number" id="livraison" min="0" step="0.1" />
+          </div>
+
+          <div>
+            <label>Nom client</label>
+            <input type="text" id="nomClient" />
+          </div>
+          <div>
+            <label>Téléphone</label>
+            <input type="text" id="telephone" />
+          </div>
+
+          <div class="full">
+            <label>Adresse</label>
+            <input type="text" id="adresse" />
+          </div>
+
+          <div>
+            <label>Ville</label>
+            <input type="text" id="ville" />
+          </div>
+          <div>
+            <label>Statut pipeline</label>
+            <select id="statut">
+              <option value="Nouveau">Nouveau</option>
+              <option value="À confirmer">À confirmer</option>
+              <option value="Confirmé">Confirmé</option>
+              <option value="En production">En production</option>
+              <option value="Prêt">Prêt</option>
+              <option value="En livraison">En livraison</option>
+              <option value="Livré">Livré</option>
+              <option value="Retour">Retour</option>
+              <option value="Annulé">Annulé</option>
+            </select>
+          </div>
+
+          <div class="full">
+            <label>Remarque</label>
+            <textarea id="remarque" placeholder="infos utiles, demandes spécifiques…"></textarea>
+          </div>
+
+          <div class="full" style="display:flex; gap:8px; margin-top:4px;">
+            <button type="submit" class="btn-primary">
+              + Ajouter la commande
+            </button>
+            <button type="button" class="btn-secondary" id="resetOrderForm">Effacer le formulaire</button>
+          </div>
+        </form>
+        <p class="mini" style="margin-top:8px;">
+          Les commandes sont liées automatiquement à l’utilisateur sélectionné en haut à droite.
+        </p>
+      </section>
+
+      <section class="card">
+        <div class="toolbar">
+          <div class="filters">
+            <button class="filter-btn active" data-filter="ALL">Tous</button>
+            <button class="filter-btn" data-filter="Nouveau">Nouveaux</button>
+            <button class="filter-btn" data-filter="À confirmer">À confirmer</button>
+            <button class="filter-btn" data-filter="Confirmé">Confirmés</button>
+            <button class="filter-btn" data-filter="En production">Production</button>
+            <button class="filter-btn" data-filter="Prêt">Prêts</button>
+            <button class="filter-btn" data-filter="En livraison">Livraison</button>
+            <button class="filter-btn" data-filter="Livré">Livrés</button>
+            <button class="filter-btn" data-filter="Retour">Retours</button>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-secondary" id="exportOrdersBtn">Exporter commandes (CSV)</button>
+            <button class="btn-danger" id="clearOrdersBtn">Vider commandes</button>
+          </div>
+        </div>
+        <div style="max-height: 520px; overflow:auto; border-radius: 10px; border:1px solid #111827;">
+          <table id="ordersTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Page</th>
+                <th>Client</th>
+                <th>Ville</th>
+                <th>Type</th>
+                <th>Modèle</th>
+                <th>Dim</th>
+                <th class="right">Qté</th>
+                <th class="right">m²</th>
+                <th class="right">Total COD</th>
+                <th>Statut</th>
+                <th>Livraison</th>
+                <th>Payé</th>
+                <th>Par</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="mini" id="ordersSummary"></p>
+      </section>
+    </div>
+  </section>
+
+  <!-- PRODUCTION TAB -->
+  <section id="productionTab" class="tab-panel">
+    <div class="card">
+      <h3>Vue Production (lot usine)</h3>
+      <small>Regroupe automatiquement les commandes Confirmé / En production par Type + Modèle + Dimension.</small>
+      <div style="margin-top:8px; max-height:520px; overflow:auto; border-radius:10px; border:1px solid #111827;">
+        <table id="productionTable">
+          <thead>
+            <tr>
+              <th>Type tapis</th>
+              <th>Modèle</th>
+              <th>Dimension</th>
+              <th class="right">Nb commandes</th>
+              <th class="right">Qté totale</th>
+              <th class="right">m² total</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="mini" id="productionSummary"></p>
+    </div>
+  </section>
+
+  <!-- DELIVERY & PAYMENTS TAB -->
+  <section id="deliveryTab" class="tab-panel">
+    <div class="card">
+      <h3>Livraison & Paiements (Crédit transporteur)</h3>
+      <small>Suivi des colis, statuts de livraison et encaissement COD par société de livraison.</small>
+      <div class="toolbar" style="margin-top:8px;">
+        <div class="filters">
+          <button class="filter-btn active" data-delivery-filter="ALL">Tous</button>
+          <button class="filter-btn" data-delivery-filter="Prêt">À expédier</button>
+          <button class="filter-btn" data-delivery-filter="En livraison">En livraison</button>
+          <button class="filter-btn" data-delivery-filter="Livré">Livrés</button>
+          <button class="filter-btn" data-delivery-filter="Retour">Retours</button>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn-secondary" id="exportDeliveryBtn">Exporter livraison (CSV)</button>
+        </div>
+      </div>
+      <div style="max-height:320px; overflow:auto; border-radius:10px; border:1px solid #111827;">
+        <table id="deliveryTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Page</th>
+              <th>Client</th>
+              <th>Ville</th>
+              <th>Total COD</th>
+              <th>N° colis</th>
+              <th>Transporteur</th>
+              <th>Statut livraison</th>
+              <th>Payé ?</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="mini" id="deliverySummary"></p>
+
+      <hr style="border-color:#111827; margin:12px 0;">
+
+      <h4 style="font-size:13px; margin-bottom:4px;">Paiements transporteur (crédit)</h4>
+      <small>Enregistre ici les paiements reçus des sociétés de livraison. Le solde est calculé automatiquement.</small>
+
+      <form id="paymentForm" style="margin-top:8px;">
+        <div>
+          <label>Date paiement</label>
+          <input type="date" id="payDate" />
+        </div>
+        <div>
+          <label>Transporteur</label>
+          <input type="text" id="payCarrier" placeholder="Nom société livraison" />
+        </div>
+        <div>
+          <label>Montant payé (DT)</label>
+          <input type="number" id="payAmount" min="0" step="0.1" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">+ Ajouter paiement</button>
+        </div>
+      </form>
+
+      <div style="max-height:260px; overflow:auto; border-radius:10px; border:1px solid #111827; margin-top:10px;">
+        <table id="paymentsTable">
+          <thead>
+            <tr>
+              <th>Transporteur</th>
+              <th class="right">COD généré</th>
+              <th class="right">Payé</th>
+              <th class="right">Reste à payer</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="mini">
+        Le crédit transporteur est calculé sur la base des commandes livrées (Total COD) moins les paiements enregistrés ci-dessus.
+      </p>
+    </div>
+  </section>
+
+  <!-- DESIGNS TAB -->
+  <section id="designsTab" class="tab-panel">
+    <div class="card">
+      <h3>Designs / Modèles de tapis</h3>
+      <small>Base centrale pour tes modèles, avec type, photo, dimension et prix par défaut. Tu peux les utiliser dans le formulaire Commandes.</small>
+      <form id="modelForm" style="margin-top:10px; grid-template-columns: minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,0.9fr);">
+        <div>
+          <label>Nom / code modèle</label>
+          <input type="text" id="modelName" placeholder="ex: DOTEZ_KIDS_01" />
+        </div>
+        <div>
+          <label>URL de l'image</label>
+          <input type="url" id="modelImageUrl" placeholder="https://..." />
+        </div>
+        <div>
+          <label>Type tapis</label>
+          <select id="modelType">
+            <option value="">(optionnel)</option>
+            <option value="Dote Zarbiti">Dote Zarbiti</option>
+            <option value="Dote kitchen">Dote kitchen</option>
+            <option value="Moquette">Moquette</option>
+            <option value="Forrure">Forrure</option>
+          </select>
+        </div>
+        <div>
+          <label>Dimension par défaut</label>
+          <input type="text" id="modelDimension" placeholder="ex: 160x230" />
+        </div>
+        <div>
+          <label>Prix unité par défaut (DT)</label>
+          <input type="number" id="modelPrice" min="0" step="0.1" />
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">+ Ajouter / mettre à jour</button>
+        </div>
+      </form>
+
+      <div class="models-grid" id="modelsGrid"></div>
+
+      <p class="mini" style="margin-top:8px;">
+        Clique sur “Utiliser” pour pousser le modèle dans le formulaire Commandes (nom / type / dimension / prix).
+      </p>
+    </div>
+  </section>
+
+  <!-- USERS TAB -->
+  <section id="usersTab" class="tab-panel">
+    <div class="card">
+      <h3>Utilisateurs / Équipe</h3>
+      <small>Liste les personnes qui utilisent la plateforme (vente, confirmation, usine, livraison, admin, etc.).</small>
+      <form id="userForm" style="margin-top:10px; grid-template-columns: minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,0.8fr) auto;">
+        <div>
+          <label>Nom complet</label>
+          <input type="text" id="userName" placeholder="ex: Slim" />
+        </div>
+        <div>
+          <label>Rôle</label>
+          <select id="userRole">
+            <option value="Admin">Admin</option>
+            <option value="Vente">Vente</option>
+            <option value="Confirmation">Confirmation</option>
+            <option value="Usine / Production">Usine / Production</option>
+            <option value="Livraison / COD">Livraison / COD</option>
+          </select>
+        </div>
+        <div>
+          <label>Actif ?</label>
+          <select id="userActive">
+            <option value="true">Oui</option>
+            <option value="false">Non</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">+ Ajouter utilisateur</button>
+        </div>
+      </form>
+
+      <div style="max-height:400px; overflow:auto; border-radius:10px; border:1px solid #111827; margin-top:10px;">
+        <table id="usersTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nom</th>
+              <th>Rôle</th>
+              <th>Actif</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="mini" style="margin-top:8px;">
+        L’utilisateur sélectionné en haut est utilisé comme “créé par” pour les nouvelles commandes.
+      </p>
+    </div>
+  </section>
+</main>
+
+<script>
+  // ---- Global "DB" object (in memory) ----
+  let db = {
+    orders: [],
+    models: [],
+    users: [],
+    payments: [] // paiements transporteur
+  };
+
+  const CURRENT_USER_KEY = "zarbiti_full_current_user_id";
+
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+  function ensureDefaultUser() {
+    if (!db.users || db.users.length === 0) {
+      db.users = [{ id: 1, name: "Slim", role: "Admin", active: true }];
+    }
+  }
+
+  function getUsers() { ensureDefaultUser(); return db.users; }
+  function getModels() { if (!db.models) db.models = []; return db.models; }
+  function getOrders() { if (!db.orders) db.orders = []; return db.orders; }
+  function getPayments() { if (!db.payments) db.payments = []; return db.payments; }
+
+  function setDb(newDb) {
+    db = clone(newDb);
+    ensureDefaultUser();
+    renderAll();
+  }
+
+  function exportDbToFile() {
+    const dataStr = JSON.stringify(db, null, 2);
+    const blob = new Blob([dataStr], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "zarbiti_data.json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function importDbFromFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        if (!parsed || typeof parsed !== "object") {
+          alert("Fichier invalide.");
+          return;
+        }
+        setDb(parsed);
+        alert("Base chargée avec succès depuis le fichier.");
+      } catch (err) {
+        console.error(err);
+        alert("Impossible de lire ce fichier JSON.");
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  // ---- Users ----
+  function addUser(name, role, active) {
+    const users = getUsers();
+    const nextId = users.length ? Math.max(...users.map(u => u.id || 0)) + 1 : 1;
+    const user = { id: nextId, name, role, active };
+    users.push(user);
+    renderUsers();
+    renderCurrentUserSelect();
+  }
+
+  function renderUsers() {
+    const tbody = document.querySelector("#usersTable tbody");
+    const users = getUsers();
+    tbody.innerHTML = "";
+    users.forEach(u => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${u.id}</td>
+        <td>${u.name}</td>
+        <td><span class="badge-role">${u.role}</span></td>
+        <td>${u.active ? "Oui" : "Non"}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderCurrentUserSelect() {
+    const select = document.getElementById("currentUserSelect");
+    const users = getUsers().filter(u => u.active);
+    const current = localStorage.getItem(CURRENT_USER_KEY);
+    select.innerHTML = "";
+    if (users.length === 0) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = "Aucun utilisateur actif";
+      select.appendChild(opt);
+      return;
+    }
+    users.forEach(u => {
+      const opt = document.createElement("option");
+      opt.value = String(u.id);
+      opt.textContent = `${u.name} (${u.role})`;
+      if (!current && u.id === 1) {
+        opt.selected = true;
+      } else if (current && String(u.id) === current) {
+        opt.selected = true;
+      }
+      select.appendChild(opt);
+    });
+    if (!current && users[0]) {
+      localStorage.setItem(CURRENT_USER_KEY, String(users[0].id));
+    }
+  }
+
+  function getCurrentUserId() {
+    const current = localStorage.getItem(CURRENT_USER_KEY);
+    return current ? parseInt(current, 10) : null;
+  }
+
+  // ---- Models ----
+  function upsertModel(name, imageUrl, type, dimension, price) {
+    const models = getModels();
+    const trimmedName = name.trim();
+    let existing = models.find(m => m.name === trimmedName);
+    if (existing) {
+      existing.imageUrl = imageUrl;
+      existing.type = type || "";
+      existing.dimension = dimension || "";
+      existing.price = price || "";
+    } else {
+      const nextId = models.length ? Math.max(...models.map(m => m.id || 0)) + 1 : 1;
+      models.push({
+        id: nextId,
+        name: trimmedName,
+        imageUrl,
+        type: type || "",
+        dimension: dimension || "",
+        price: price || ""
+      });
+    }
+    renderModels();
+  }
+
+  function renderModels() {
+    const grid = document.getElementById("modelsGrid");
+    const models = getModels();
+    grid.innerHTML = "";
+    if (!models.length) {
+      const p = document.createElement("p");
+      p.className = "mini";
+      p.textContent = "Aucun modèle pour l’instant. Ajoute-en avec le formulaire ci-dessus.";
+      grid.appendChild(p);
+      return;
+    }
+    models.forEach(m => {
+      const card = document.createElement("div");
+      card.className = "model-card";
+
+      const img = document.createElement("img");
+      img.src = m.imageUrl;
+      img.alt = m.name;
+
+      const name = document.createElement("div");
+      name.className = "model-name";
+      name.textContent = m.name;
+
+      const meta = document.createElement("div");
+      meta.className = "model-meta";
+      const parts = [];
+      if (m.type) parts.push(m.type);
+      if (m.dimension) parts.push(m.dimension);
+      if (m.price) parts.push(m.price + " DT");
+      meta.textContent = parts.join(" • ");
+
+      const actions = document.createElement("div");
+      actions.className = "model-actions";
+
+      const chip = document.createElement("span");
+      chip.className = "chip";
+      chip.textContent = "Modèle";
+
+      const btn = document.createElement("button");
+      btn.className = "btn-ghost";
+      btn.textContent = "Utiliser";
+      btn.addEventListener("click", () => {
+        const typeSel = document.getElementById("typeTapis");
+        const modeleInput = document.getElementById("modele");
+        const dimInput = document.getElementById("dimension");
+        const priceInput = document.getElementById("prixUnite");
+        if (modeleInput) modeleInput.value = m.name;
+        if (typeSel && m.type) typeSel.value = m.type;
+        if (dimInput && m.dimension) dimInput.value = m.dimension;
+        if (priceInput && m.price) priceInput.value = m.price;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      actions.appendChild(chip);
+      actions.appendChild(btn);
+
+      card.appendChild(img);
+      card.appendChild(name);
+      if (meta.textContent) card.appendChild(meta);
+      card.appendChild(actions);
+
+      grid.appendChild(card);
+    });
+  }
+
+  // ---- Orders ----
+  function generateOrderId() {
+    const orders = getOrders();
+    if (!orders.length) return "CMD-00001";
+    const last = orders[orders.length - 1].id || "CMD-00000";
+    const num = parseInt(last.split("-")[1] || "0", 10) || 0;
+    const next = num + 1;
+    return "CMD-" + String(next).padStart(5, "0");
+  }
+
+  function parseDimension(dimText) {
+    if (!dimText) return { L: null, W: null };
+    const parts = dimText.toLowerCase().split("x");
+    if (parts.length !== 2) return { L: null, W: null };
+    const L = parseFloat(parts[0].replace(",", ".").trim());
+    const W = parseFloat(parts[1].replace(",", ".").trim());
+    if (isNaN(L) || isNaN(W)) return { L: null, W: null };
+    return { L, W };
+  }
+
+  function computeAreaM2(dimText, qty) {
+    const { L, W } = parseDimension(dimText);
+    const q = parseFloat(qty || 0);
+    if (!L || !W || !q) return 0;
+    return Math.round((L * W / 10000 * q) * 100) / 100;
+  }
+
+  function computeTotalCOD(qty, prix, liv) {
+    const q = parseFloat(qty || 0);
+    const p = parseFloat(prix || 0);
+    const l = parseFloat(liv || 0);
+    if (!q || isNaN(p) || isNaN(l)) return 0;
+    return Math.round((q * p + l) * 100) / 100;
+  }
+
+  let currentOrdersFilter = "ALL";
+  let currentDeliveryFilter = "ALL";
+
+  function renderOrdersTable(filter = "ALL") {
+    const tbody = document.querySelector("#ordersTable tbody");
+    const orders = getOrders();
+    let filtered = orders;
+    if (filter !== "ALL") {
+      filtered = orders.filter(o => o.statusPipeline === filter);
+    }
+    tbody.innerHTML = "";
+
+    let totalM2 = 0;
+    let totalCOD = 0;
+
+    const users = getUsers();
+    const userMap = {};
+    users.forEach(u => userMap[u.id] = u);
+
+    filtered.forEach(order => {
+      const tr = document.createElement("tr");
+      const m2 = parseFloat(order.m2 || 0) || 0;
+      const cod = parseFloat(order.totalCOD || 0) || 0;
+      totalM2 += m2;
+      totalCOD += cod;
+
+      const user = order.userId ? userMap[order.userId] : null;
+      const userName = user ? user.name : "";
+
+      tr.innerHTML = `
+        <td class="nowrap">${order.id || ""}</td>
+        <td class="nowrap">${order.dateCommande || ""}</td>
+        <td>${order.page || ""}</td>
+        <td>${order.nomClient || ""}</td>
+        <td>${order.ville || ""}</td>
+        <td>${order.typeTapis || ""}</td>
+        <td>${order.modele || ""}</td>
+        <td class="nowrap">${order.dimension || ""}</td>
+        <td class="right">${order.quantite || ""}</td>
+        <td class="right">${m2 ? m2.toFixed(2) : ""}</td>
+        <td class="right">${cod ? cod.toFixed(2) : ""}</td>
+        <td>
+          <select class="order-status-select" data-order-id="${order.id}" style="font-size:10px; padding:2px 4px; border-radius:999px; border:1px solid #374151; background:#020617; color:#e5e7eb;">
+            <option value="Nouveau"${order.statusPipeline==="Nouveau"?" selected":""}>Nouveau</option>
+            <option value="À confirmer"${order.statusPipeline==="À confirmer"?" selected":""}>À confirmer</option>
+            <option value="Confirmé"${order.statusPipeline==="Confirmé"?" selected":""}>Confirmé</option>
+            <option value="En production"${order.statusPipeline==="En production"?" selected":""}>En production</option>
+            <option value="Prêt"${order.statusPipeline==="Prêt"?" selected":""}>Prêt</option>
+            <option value="En livraison"${order.statusPipeline==="En livraison"?" selected":""}>En livraison</option>
+            <option value="Livré"${order.statusPipeline==="Livré"?" selected":""}>Livré</option>
+            <option value="Retour"${order.statusPipeline==="Retour"?" selected":""}>Retour</option>
+            <option value="Annulé"${order.statusPipeline==="Annulé"?" selected":""}>Annulé</option>
+          </select>
+        </td>
+        <td>
+          <select class="order-delivery-select" data-order-id="${order.id}" style="font-size:10px; padding:2px 4px; border-radius:999px; border:1px solid #374151; background:#020617; color:#e5e7eb;">
+            <option value="">–</option>
+            <option value="Prêt"${order.deliveryStatus==="Prêt"?" selected":""}>Prêt</option>
+            <option value="Avec transporteur"${order.deliveryStatus==="Avec transporteur"?" selected":""}>Avec transporteur</option>
+            <option value="En tournée"${order.deliveryStatus==="En tournée"?" selected":""}>En tournée</option>
+            <option value="Livré"${order.deliveryStatus==="Livré"?" selected":""}>Livré</option>
+            <option value="Retour"${order.deliveryStatus==="Retour"?" selected":""}>Retour</option>
+            <option value="Problème"${order.deliveryStatus==="Problème"?" selected":""}>Problème</option>
+          </select>
+        </td>
+        <td>
+          <input type="checkbox" class="order-paid-checkbox" data-order-id="${order.id}" ${order.paid ? "checked" : ""} />
+        </td>
+        <td>${userName || ""}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const summary = document.getElementById("ordersSummary");
+    summary.textContent = `Total commandes affichées: ${filtered.length} | Total m²: ${totalM2.toFixed(2)} | Total COD (DT): ${totalCOD.toFixed(2)}`;
+
+    tbody.querySelectorAll(".order-status-select").forEach(sel => {
+      sel.addEventListener("change", (e) => {
+        const id = e.target.dataset.orderId;
+        const val = e.target.value;
+        const orders = getOrders();
+        const o = orders.find(or => or.id === id);
+        if (o) {
+          o.statusPipeline = val;
+          renderProductionTable();
+          renderDeliveryTable(currentDeliveryFilter);
+        }
+      });
+    });
+    tbody.querySelectorAll(".order-delivery-select").forEach(sel => {
+      sel.addEventListener("change", (e) => {
+        const id = e.target.dataset.orderId;
+        const val = e.target.value;
+        const orders = getOrders();
+        const o = orders.find(or => or.id === id);
+        if (o) {
+          o.deliveryStatus = val;
+          renderDeliveryTable(currentDeliveryFilter);
+        }
+      });
+    });
+    tbody.querySelectorAll(".order-paid-checkbox").forEach(chk => {
+      chk.addEventListener("change", (e) => {
+        const id = e.target.dataset.orderId;
+        const checked = e.target.checked;
+        const orders = getOrders();
+        const o = orders.find(or => or.id === id);
+        if (o) {
+          o.paid = checked;
+          renderDeliveryTable(currentDeliveryFilter);
+        }
+      });
+    });
+  }
+
+  function exportOrdersCSV() {
+    const orders = getOrders();
+    if (!orders.length) {
+      alert("Aucune commande à exporter.");
+      return;
+    }
+    const headers = [
+      "ID","Page","Date commande","Type tapis","Modèle","Dimension",
+      "Quantité","m2","Prix unité","Livraison","Total COD",
+      "Nom client","Téléphone","Adresse","Ville","Remarque",
+      "Pipeline","N° colis","Transporteur","Statut livraison","Payé","UserId"
+    ];
+    const rows = [headers.join(";")];
+    orders.forEach(o => {
+      const row = [
+        o.id || "",
+        o.page || "",
+        o.dateCommande || "",
+        o.typeTapis || "",
+        o.modele || "",
+        o.dimension || "",
+        o.quantite || "",
+        o.m2 || "",
+        o.prixUnite || "",
+        o.livraison || "",
+        o.totalCOD || "",
+        o.nomClient || "",
+        o.telephone || "",
+        o.adresse || "",
+        o.ville || "",
+        (o.remarque || "").replace(/[\r\n]+/g, " "),
+        o.statusPipeline || "",
+        o.parcelNumber || "",
+        o.carrier || "",
+        o.deliveryStatus || "",
+        o.paid ? "Oui" : "Non",
+        o.userId || ""
+      ].map(v => `"${String(v).replace(/"/g,'""')}"`);
+      rows.push(row.join(";"));
+    });
+    const csvContent = rows.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "zarbiti_commandes.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ---- Production view ----
+  function renderProductionTable() {
+    const tbody = document.querySelector("#productionTable tbody");
+    const orders = getOrders().filter(o =>
+      o.statusPipeline === "Confirmé" ||
+      o.statusPipeline === "En production"
+    );
+    tbody.innerHTML = "";
+
+    const groups = {};
+    let totalM2 = 0;
+    let totalQty = 0;
+
+    orders.forEach(o => {
+      const key = `${o.typeTapis}||${o.modele}||${o.dimension}`;
+      if (!groups[key]) {
+        groups[key] = {
+          typeTapis: o.typeTapis || "",
+          modele: o.modele || "",
+          dimension: o.dimension || "",
+          count: 0,
+          qty: 0,
+          m2: 0
+        };
+      }
+      const g = groups[key];
+      g.count += 1;
+      const q = parseFloat(o.quantite || 0) || 0;
+      const m2 = parseFloat(o.m2 || 0) || 0;
+      g.qty += q;
+      g.m2 += m2;
+      totalQty += q;
+      totalM2 += m2;
+    });
+
+    Object.values(groups).forEach(g => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${g.typeTapis}</td>
+        <td>${g.modele}</td>
+        <td>${g.dimension}</td>
+        <td class="right">${g.count}</td>
+        <td class="right">${g.qty}</td>
+        <td class="right">${g.m2.toFixed(2)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const summary = document.getElementById("productionSummary");
+    summary.textContent = `Total lignes usine: ${Object.keys(groups).length} | Qté totale: ${totalQty} | m² total: ${totalM2.toFixed(2)}`;
+  }
+
+  // ---- Delivery & payments ----
+  function renderDeliveryTable(filter = "ALL") {
+    currentDeliveryFilter = filter;
+    const tbody = document.querySelector("#deliveryTable tbody");
+    const orders = getOrders().filter(o => o.totalCOD && o.totalCOD > 0);
+    let filtered = orders;
+    if (filter !== "ALL") {
+      if (filter === "Prêt") {
+        filtered = orders.filter(o => o.statusPipeline === "Prêt" || o.deliveryStatus === "Prêt");
+      } else if (filter === "En livraison") {
+        filtered = orders.filter(o =>
+          o.statusPipeline === "En livraison" ||
+          o.deliveryStatus === "Avec transporteur" ||
+          o.deliveryStatus === "En tournée"
+        );
+      } else if (filter === "Livré") {
+        filtered = orders.filter(o =>
+          o.statusPipeline === "Livré" ||
+          o.deliveryStatus === "Livré"
+        );
+      } else if (filter === "Retour") {
+        filtered = orders.filter(o =>
+          o.statusPipeline === "Retour" ||
+          o.deliveryStatus === "Retour" ||
+          o.deliveryStatus === "Problème"
+        );
+      }
+    }
+    tbody.innerHTML = "";
+
+    let totalCOD = 0;
+    let totalPaid = 0;
+
+    filtered.forEach(o => {
+      const cod = parseFloat(o.totalCOD || 0) || 0;
+      totalCOD += cod;
+      if (o.paid) totalPaid += cod;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${o.id}</td>
+        <td>${o.page || ""}</td>
+        <td>${o.nomClient || ""}</td>
+        <td>${o.ville || ""}</td>
+        <td class="right">${cod.toFixed(2)}</td>
+        <td class="editable" data-field="parcelNumber" data-order-id="${o.id}">${o.parcelNumber || ""}</td>
+        <td class="editable" data-field="carrier" data-order-id="${o.id}">${o.carrier || ""}</td>
+        <td class="editable" data-field="deliveryStatus" data-order-id="${o.id}">${o.deliveryStatus || ""}</td>
+        <td class="editable" data-field="paid" data-order-id="${o.id}">${o.paid ? "Oui" : "Non"}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const summary = document.getElementById("deliverySummary");
+    summary.textContent = `Total commandes affichées: ${filtered.length} | Total COD (DT): ${totalCOD.toFixed(2)} | Total déjà encaissé (DT): ${totalPaid.toFixed(2)}`;
+
+    tbody.querySelectorAll(".editable").forEach(cell => {
+      cell.addEventListener("dblclick", () => {
+        const field = cell.dataset.field;
+        const id = cell.dataset.orderId;
+        const oldVal = cell.textContent.trim();
+
+        if (field === "paid") {
+          const orders = getOrders();
+          const o = orders.find(or => or.id === id);
+          if (o) {
+            o.paid = !o.paid;
+            renderDeliveryTable(currentDeliveryFilter);
+            renderOrdersTable(currentOrdersFilter);
+          }
+          return;
+        }
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.value = oldVal;
+        input.style.width = "100%";
+        input.style.fontSize = "11px";
+        input.style.background = "#020617";
+        input.style.color = "#e5e7eb";
+        input.style.border = "1px solid #4b5563";
+        input.style.borderRadius = "4px";
+        cell.textContent = "";
+        cell.appendChild(input);
+        input.focus();
+
+        const save = () => {
+          const newVal = input.value.trim();
+          const orders = getOrders();
+          const o = orders.find(or => or.id === id);
+          if (o) {
+            o[field] = newVal;
+          }
+          cell.removeChild(input);
+          cell.textContent = newVal;
+          renderDeliveryTable(currentDeliveryFilter);
+          renderOrdersTable(currentOrdersFilter);
+        };
+
+        input.addEventListener("blur", save);
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            save();
+          } else if (e.key === "Escape") {
+            cell.removeChild(input);
+            cell.textContent = oldVal;
+          }
+        });
+      });
+    });
+
+    renderPaymentsTable(); // update crédit transporteur
+  }
+
+  function exportDeliveryCSV() {
+    const orders = getOrders().filter(o => o.totalCOD && o.totalCOD > 0);
+    if (!orders.length) {
+      alert("Aucune donnée livraison à exporter.");
+      return;
+    }
+    const headers = [
+      "ID","Page","Nom client","Ville","Total COD","N° colis","Transporteur","Statut livraison","Payé"
+    ];
+    const rows = [headers.join(";")];
+    orders.forEach(o => {
+      const cod = parseFloat(o.totalCOD || 0) || 0;
+      const row = [
+        o.id || "",
+        o.page || "",
+        o.nomClient || "",
+        o.ville || "",
+        cod.toFixed(2),
+        o.parcelNumber || "",
+        o.carrier || "",
+        o.deliveryStatus || "",
+        o.paid ? "Oui" : "Non"
+      ].map(v => `"${String(v).replace(/"/g,'""')}"`);
+      rows.push(row.join(";"));
+    });
+    const csvContent = rows.join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "zarbiti_livraison.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  // ---- Payments (crédit transporteur) ----
+  function renderPaymentsTable() {
+    const tbody = document.querySelector("#paymentsTable tbody");
+    const orders = getOrders();
+    const payments = getPayments();
+    tbody.innerHTML = "";
+
+    // 1) calcul COD généré par transporteur (sur commandes livrées)
+    const codByCarrier = {};
+    orders.forEach(o => {
+      if (o.deliveryStatus === "Livré" && o.carrier && o.totalCOD) {
+        const c = o.carrier;
+        if (!codByCarrier[c]) codByCarrier[c] = 0;
+        codByCarrier[c] += parseFloat(o.totalCOD || 0) || 0;
+      }
+    });
+
+    // 2) total payé par transporteur
+    const paidByCarrier = {};
+    payments.forEach(p => {
+      const c = p.carrier;
+      if (!paidByCarrier[c]) paidByCarrier[c] = 0;
+      paidByCarrier[c] += parseFloat(p.amount || 0) || 0;
+    });
+
+    // 3) carriers = union des deux
+    const carriers = new Set([...Object.keys(codByCarrier), ...Object.keys(paidByCarrier)]);
+    carriers.forEach(c => {
+      const cod = codByCarrier[c] || 0;
+      const paid = paidByCarrier[c] || 0;
+      const rest = cod - paid;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${c}</td>
+        <td class="right">${cod.toFixed(2)}</td>
+        <td class="right">${paid.toFixed(2)}</td>
+        <td class="right">${rest.toFixed(2)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    if (carriers.size === 0) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="4" class="mini">Aucun COD généré ou aucun paiement enregistré pour le moment.</td>`;
+      tbody.appendChild(tr);
+    }
+  }
+
+  // ---- Filters ----
+  function initTabs() {
+    const tabs = document.querySelectorAll(".tab-btn");
+    const panels = document.querySelectorAll(".tab-panel");
+    tabs.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        tabs.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        panels.forEach(p => {
+          if (p.id === tab) p.classList.add("active");
+          else p.classList.remove("active");
+        });
+      });
+    });
+  }
+
+  function renderAll() {
+    renderUsers();
+    renderCurrentUserSelect();
+    renderModels();
+    renderOrdersTable(currentOrdersFilter);
+    renderProductionTable();
+    renderDeliveryTable(currentDeliveryFilter);
+    renderPaymentsTable();
+  }
+
+  // ---- Init ----
+  document.addEventListener("DOMContentLoaded", () => {
+    initTabs();
+    ensureDefaultUser();
+    renderAll();
+
+    const currentUserSelect = document.getElementById("currentUserSelect");
+    currentUserSelect.addEventListener("change", () => {
+      localStorage.setItem(CURRENT_USER_KEY, currentUserSelect.value);
+    });
+
+    const dateInput = document.getElementById("dateCommande");
+    if (dateInput && !dateInput.value) {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth()+1).padStart(2,"0");
+      const dd = String(today.getDate()).padStart(2,"0");
+      dateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+
+    const orderForm = document.getElementById("orderForm");
+    const resetOrderFormBtn = document.getElementById("resetOrderForm");
+    orderForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const orders = getOrders();
+      const id = generateOrderId();
+      const page = document.getElementById("page").value;
+      const dateCommande = document.getElementById("dateCommande").value;
+      const typeTapis = document.getElementById("typeTapis").value;
+      const modele = document.getElementById("modele").value;
+      const dimension = document.getElementById("dimension").value;
+      const quantite = document.getElementById("quantite").value;
+      const prixUnite = document.getElementById("prixUnite").value;
+      const livraison = document.getElementById("livraison").value;
+      const nomClient = document.getElementById("nomClient").value;
+      const telephone = document.getElementById("telephone").value;
+      const adresse = document.getElementById("adresse").value;
+      const ville = document.getElementById("ville").value;
+      const statut = document.getElementById("statut").value;
+      const remarque = document.getElementById("remarque").value;
+      const userId = getCurrentUserId();
+
+      const m2 = computeAreaM2(dimension, quantite);
+      const totalCOD = computeTotalCOD(quantite, prixUnite, livraison);
+
+      const newOrder = {
+        id,
+        page,
+        dateCommande,
+        typeTapis,
+        modele,
+        dimension,
+        quantite,
+        prixUnite,
+        livraison,
+        nomClient,
+        telephone,
+        adresse,
+        ville,
+        statusPipeline: statut,
+        remarque,
+        m2,
+        totalCOD,
+        parcelNumber: "",
+        carrier: "",
+        deliveryStatus: "",
+        paid: false,
+        userId
+      };
+
+      orders.push(newOrder);
+      renderOrdersTable(currentOrdersFilter);
+      renderProductionTable();
+      renderDeliveryTable(currentDeliveryFilter);
+      orderForm.reset();
+      if (dateInput && !dateInput.value) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth()+1).padStart(2,"0");
+        const dd = String(today.getDate()).padStart(2,"0");
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+      }
+    });
+
+    resetOrderFormBtn.addEventListener("click", () => {
+      orderForm.reset();
+      if (dateInput && !dateInput.value) {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth()+1).padStart(2,"0");
+        const dd = String(today.getDate()).padStart(2,"0");
+        dateInput.value = `${yyyy}-${mm}-${dd}`;
+      }
+    });
+
+    const ordersFilterBtns = document.querySelectorAll("#ordersTab .filter-btn");
+    ordersFilterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        ordersFilterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentOrdersFilter = btn.dataset.filter || "ALL";
+        renderOrdersTable(currentOrdersFilter);
+      });
+    });
+
+    document.getElementById("exportOrdersBtn").addEventListener("click", exportOrdersCSV);
+    document.getElementById("clearOrdersBtn").addEventListener("click", () => {
+      if (!confirm("Tu es sûr de vouloir supprimer TOUTES les commandes ?")) return;
+      db.orders = [];
+      renderOrdersTable(currentOrdersFilter);
+      renderProductionTable();
+      renderDeliveryTable(currentDeliveryFilter);
+      renderPaymentsTable();
+    });
+
+    const deliveryFilterBtns = document.querySelectorAll("#deliveryTab .filter-btn");
+    deliveryFilterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        deliveryFilterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const filter = btn.dataset.deliveryFilter || "ALL";
+        renderDeliveryTable(filter);
+      });
+    });
+    document.getElementById("exportDeliveryBtn").addEventListener("click", exportDeliveryCSV);
+
+    const modelForm = document.getElementById("modelForm");
+    modelForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("modelName").value.trim();
+      const url = document.getElementById("modelImageUrl").value.trim();
+      const type = document.getElementById("modelType").value;
+      const dim = document.getElementById("modelDimension").value.trim();
+      const price = document.getElementById("modelPrice").value.trim();
+      if (!name || !url) {
+        alert("Nom de modèle et URL image sont obligatoires.");
+        return;
+      }
+      upsertModel(name, url, type, dim, price);
+      modelForm.reset();
+    });
+
+    const userForm = document.getElementById("userForm");
+    userForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("userName").value.trim();
+      const role = document.getElementById("userRole").value;
+      const active = document.getElementById("userActive").value === "true";
+      if (!name) {
+        alert("Nom utilisateur obligatoire.");
+        return;
+      }
+      addUser(name, role, active);
+      userForm.reset();
+    });
+
+    const paymentForm = document.getElementById("paymentForm");
+    paymentForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const date = document.getElementById("payDate").value;
+      const carrier = document.getElementById("payCarrier").value.trim();
+      const amount = parseFloat(document.getElementById("payAmount").value || 0);
+      if (!carrier || !amount) {
+        alert("Transporteur et montant sont obligatoires.");
+        return;
+      }
+      const payments = getPayments();
+      payments.push({ date, carrier, amount });
+      paymentForm.reset();
+      renderPaymentsTable();
+    });
+
+    const loadDbBtn = document.getElementById("loadDbBtn");
+    const saveDbBtn = document.getElementById("saveDbBtn");
+
+    loadDbBtn.addEventListener("click", () => {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".json,application/json";
+      input.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          importDbFromFile(file);
+        }
+      });
+      input.click();
+    });
+
+    saveDbBtn.addEventListener("click", () => {
+      exportDbToFile();
+    });
+  });
+</script>
+</body>
+</html>
