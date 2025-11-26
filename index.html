@@ -172,7 +172,7 @@
       <select id="currentUserSelect" style="font-size:12px; padding:4px 8px; border-radius:999px; border:1px solid #374151; background:#020617; color:#e5e7eb;">
       </select>
     </div>
-    <span class="badge">v1.1 file-db</span>
+    <span class="badge">v1.2 design-photo</span>
   </div>
 </header>
 
@@ -190,7 +190,7 @@
     <div class="layout">
       <section class="card">
         <h3>Nouvelle commande</h3>
-        <small>Enregistre ici chaque commande issue de ZARBITI / BMT / TBP.</small>
+        <small>Enregistre ici chaque commande issue de ZARBITI / BMT / TBP. Tu peux attacher la photo du design.</small>
         <form id="orderForm">
           <div>
             <label>Page</label>
@@ -228,6 +228,12 @@
           <div>
             <label>Quantité</label>
             <input type="number" id="quantite" min="1" value="1" />
+          </div>
+
+          <div class="full">
+            <label>Photo design (image)</label>
+            <input type="file" id="designFile" accept="image/*" />
+            <span class="mini">Cette image reste attachée à la commande (miniature dans le tableau, stockée dans le fichier .json).</span>
           </div>
 
           <div>
@@ -318,6 +324,7 @@
                 <th>Ville</th>
                 <th>Type</th>
                 <th>Modèle</th>
+                <th>Design</th>
                 <th>Dim</th>
                 <th class="right">Qté</th>
                 <th class="right">m²</th>
@@ -537,12 +544,11 @@
 </main>
 
 <script>
-  // ---- Global "DB" object (in memory) ----
   let db = {
     orders: [],
     models: [],
     users: [],
-    payments: [] // paiements transporteur
+    payments: []
   };
 
   const CURRENT_USER_KEY = "zarbiti_full_current_user_id";
@@ -598,7 +604,7 @@
     reader.readAsText(file, "utf-8");
   }
 
-  // ---- Users ----
+  // Users
   function addUser(name, role, active) {
     const users = getUsers();
     const nextId = users.length ? Math.max(...users.map(u => u.id || 0)) + 1 : 1;
@@ -657,7 +663,7 @@
     return current ? parseInt(current, 10) : null;
   }
 
-  // ---- Models ----
+  // Models
   function upsertModel(name, imageUrl, type, dimension, price) {
     const models = getModels();
     const trimmedName = name.trim();
@@ -746,7 +752,7 @@
     });
   }
 
-  // ---- Orders ----
+  // Orders
   function generateOrderId() {
     const orders = getOrders();
     if (!orders.length) return "CMD-00001";
@@ -810,6 +816,10 @@
       const user = order.userId ? userMap[order.userId] : null;
       const userName = user ? user.name : "";
 
+      const designCell = order.designImage
+        ? `<img src="${order.designImage}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid #374151;" />`
+        : "";
+
       tr.innerHTML = `
         <td class="nowrap">${order.id || ""}</td>
         <td class="nowrap">${order.dateCommande || ""}</td>
@@ -818,6 +828,7 @@
         <td>${order.ville || ""}</td>
         <td>${order.typeTapis || ""}</td>
         <td>${order.modele || ""}</td>
+        <td>${designCell}</td>
         <td class="nowrap">${order.dimension || ""}</td>
         <td class="right">${order.quantite || ""}</td>
         <td class="right">${m2 ? m2.toFixed(2) : ""}</td>
@@ -948,7 +959,7 @@
     URL.revokeObjectURL(url);
   }
 
-  // ---- Production view ----
+  // Production
   function renderProductionTable() {
     const tbody = document.querySelector("#productionTable tbody");
     const orders = getOrders().filter(o =>
@@ -1000,7 +1011,7 @@
     summary.textContent = `Total lignes usine: ${Object.keys(groups).length} | Qté totale: ${totalQty} | m² total: ${totalM2.toFixed(2)}`;
   }
 
-  // ---- Delivery & payments ----
+  // Delivery & payments
   function renderDeliveryTable(filter = "ALL") {
     currentDeliveryFilter = filter;
     const tbody = document.querySelector("#deliveryTable tbody");
@@ -1112,7 +1123,7 @@
       });
     });
 
-    renderPaymentsTable(); // update crédit transporteur
+    renderPaymentsTable();
   }
 
   function exportDeliveryCSV() {
@@ -1152,14 +1163,12 @@
     URL.revokeObjectURL(url);
   }
 
-  // ---- Payments (crédit transporteur) ----
   function renderPaymentsTable() {
     const tbody = document.querySelector("#paymentsTable tbody");
     const orders = getOrders();
     const payments = getPayments();
     tbody.innerHTML = "";
 
-    // 1) calcul COD généré par transporteur (sur commandes livrées)
     const codByCarrier = {};
     orders.forEach(o => {
       if (o.deliveryStatus === "Livré" && o.carrier && o.totalCOD) {
@@ -1169,7 +1178,6 @@
       }
     });
 
-    // 2) total payé par transporteur
     const paidByCarrier = {};
     payments.forEach(p => {
       const c = p.carrier;
@@ -1177,7 +1185,6 @@
       paidByCarrier[c] += parseFloat(p.amount || 0) || 0;
     });
 
-    // 3) carriers = union des deux
     const carriers = new Set([...Object.keys(codByCarrier), ...Object.keys(paidByCarrier)]);
     carriers.forEach(c => {
       const cod = codByCarrier[c] || 0;
@@ -1201,7 +1208,6 @@
     }
   }
 
-  // ---- Filters ----
   function initTabs() {
     const tabs = document.querySelectorAll(".tab-btn");
     const panels = document.querySelectorAll(".tab-panel");
@@ -1228,7 +1234,6 @@
     renderPaymentsTable();
   }
 
-  // ---- Init ----
   document.addEventListener("DOMContentLoaded", () => {
     initTabs();
     ensureDefaultUser();
@@ -1252,6 +1257,7 @@
     const resetOrderFormBtn = document.getElementById("resetOrderForm");
     orderForm.addEventListener("submit", (e) => {
       e.preventDefault();
+
       const orders = getOrders();
       const id = generateOrderId();
       const page = document.getElementById("page").value;
@@ -1269,46 +1275,61 @@
       const statut = document.getElementById("statut").value;
       const remarque = document.getElementById("remarque").value;
       const userId = getCurrentUserId();
+      const designFileInput = document.getElementById("designFile");
+      const file = designFileInput && designFileInput.files[0];
 
       const m2 = computeAreaM2(dimension, quantite);
       const totalCOD = computeTotalCOD(quantite, prixUnite, livraison);
 
-      const newOrder = {
-        id,
-        page,
-        dateCommande,
-        typeTapis,
-        modele,
-        dimension,
-        quantite,
-        prixUnite,
-        livraison,
-        nomClient,
-        telephone,
-        adresse,
-        ville,
-        statusPipeline: statut,
-        remarque,
-        m2,
-        totalCOD,
-        parcelNumber: "",
-        carrier: "",
-        deliveryStatus: "",
-        paid: false,
-        userId
+      const processOrder = (designDataUrl) => {
+        const newOrder = {
+          id,
+          page,
+          dateCommande,
+          typeTapis,
+          modele,
+          dimension,
+          quantite,
+          prixUnite,
+          livraison,
+          nomClient,
+          telephone,
+          adresse,
+          ville,
+          statusPipeline: statut,
+          remarque,
+          m2,
+          totalCOD,
+          parcelNumber: "",
+          carrier: "",
+          deliveryStatus: "",
+          paid: false,
+          userId,
+          designImage: designDataUrl || ""
+        };
+
+        orders.push(newOrder);
+        renderOrdersTable(currentOrdersFilter);
+        renderProductionTable();
+        renderDeliveryTable(currentDeliveryFilter);
+        orderForm.reset();
+        if (dateInput && !dateInput.value) {
+          const today = new Date();
+          const yyyy = today.getFullYear();
+          const mm = String(today.getMonth()+1).padStart(2,"0");
+          const dd = String(today.getDate()).padStart(2,"0");
+          dateInput.value = `${yyyy}-${mm}-${dd}`;
+        }
       };
 
-      orders.push(newOrder);
-      renderOrdersTable(currentOrdersFilter);
-      renderProductionTable();
-      renderDeliveryTable(currentDeliveryFilter);
-      orderForm.reset();
-      if (dateInput && !dateInput.value) {
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth()+1).padStart(2,"0");
-        const dd = String(today.getDate()).padStart(2,"0");
-        dateInput.value = `${yyyy}-${mm}-${dd}`;
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          processOrder(ev.target.result);
+        };
+        reader.readAsDataURL(file);
+      } else {
+        processOrder("");
       }
     });
 
